@@ -50,7 +50,9 @@
   footer { margin:20px 12px 40px; font-size:16px; color:var(--muted); }
   .leaflet-popup-content { font-size:18px; line-height:1.5; }
   .leaflet-popup-content b { font-size:20px; }
-  .pin { background:#b3261e; color:#fff; border:2px solid #fff; border-radius:50%; width:34px; height:34px; line-height:30px; text-align:center; font-weight:bold; font-size:16px; box-shadow:0 1px 4px rgba(0,0,0,.5); }
+  .pin { position:absolute; left:0; top:0; transform:translate(-50%, calc(-100% - 8px)); white-space:nowrap; background:#b3261e; color:#fff; border:2px solid #fff; border-radius:10px; padding:3px 9px; font-weight:bold; font-size:16px; line-height:1.3; box-shadow:0 1px 5px rgba(0,0,0,.5); }
+  .pin::after { content:""; position:absolute; left:50%; bottom:-9px; margin-left:-7px; border:7px solid transparent; border-top-color:#b3261e; border-bottom:0; }
+  .pin .n { display:inline-block; background:#fff; color:#b3261e; border-radius:999px; min-width:1.5em; padding:0 4px; margin-right:5px; text-align:center; font-size:14px; }
 </style>
 </head>
 <body>
@@ -71,7 +73,7 @@
 </div>
 
 <div id="map" aria-label="餐廳地圖"></div>
-<p class="maphint">地圖可用兩指放大縮小。圓圈數字代表那一帶有幾家，點一下會展開。紅點數字對應下方清單編號。</p>
+<p class="maphint">地圖可用兩指放大縮小。圓圈數字代表那一帶有幾家，點一下會展開。紅色標籤是餐廳名稱，前面的數字對應下方清單編號。</p>
 
 <nav class="jump" id="jump"></nav>
 <main id="list"></main>
@@ -207,10 +209,12 @@ const map = L.map("map", {tap:true}).setView([25.05,121.545], 12);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
-const cluster = L.markerClusterGroup({maxClusterRadius:45, spiderfyOnMaxZoom:true, showCoverageOnHover:false});
+const cluster = L.markerClusterGroup({maxClusterRadius:70, spiderfyOnMaxZoom:true, showCoverageOnHover:false});
 const markers = {};
+// 地圖標籤用的短名稱：取「：」前的飯店名；括號裡是分店才保留
+const shortName = n => n.split("：")[0].replace(/（(.*?)）/g, (m, x) => /店$/.test(x) ? " " + x : "").trim();
 R.forEach(r=>{
-  const icon = L.divIcon({className:"", html:`<div class="pin">${r.no}</div>`, iconSize:[34,34], iconAnchor:[17,17]});
+  const icon = L.divIcon({className:"", html:`<div class="pin"><span class="n">${r.no}</span>${esc(shortName(r.name))}</div>`, iconSize:[0,0], iconAnchor:[0,0], popupAnchor:[0,-40]});
   const m = L.marker(r.ll, {icon});
   const telLine = r.tel ? `<a href="${telHref(r.telnum||r.tel)}">📞 ${esc(r.tel)}</a><br>` : "";
   m.bindPopup(`<b>${r.no}. ${esc(r.name)}</b><br>🚇 ${esc(r.mrt)}<br>💳 ${r.deal}<br>${telLine}<a href="${gmap(r.name,r.addr)}" target="_blank" rel="noopener">用 Google 地圖開啟</a><br><a href="#r${r.no}">看詳細 ↓</a>`);
@@ -218,7 +222,9 @@ R.forEach(r=>{
   markers[r.no] = m;
 });
 map.addLayer(cluster);
-map.fitBounds(cluster.getBounds(), {padding:[20,20]});
+const fitAll = () => { map.invalidateSize(); map.fitBounds(cluster.getBounds(), {padding:[50,30]}); };
+fitAll();
+window.addEventListener("load", fitAll);
 
 // 清單
 const list = document.getElementById("list");
