@@ -25,6 +25,8 @@
   nav.jump { position:sticky; top:0; z-index:1100; display:flex; gap:8px; margin:14px 0 0; padding:10px 12px; overflow-x:auto; background:rgba(250,248,245,.97); border-bottom:1px solid var(--line); -webkit-overflow-scrolling:touch; }
   nav.jump a { white-space:nowrap; flex:0 0 auto; }
   section.group, .card { scroll-margin-top:72px; }
+  .food { background:#f1f6ee; border-radius:8px; padding:8px 12px; margin:6px 0 8px; font-size:19px; line-height:1.55; }
+  .warn { background:#fde2e1; color:#8a1c14; border:2px solid #b3261e; border-radius:8px; padding:8px 12px; margin:6px 0; font-weight:bold; font-size:19px; }
   .rest { font-size:18px; color:var(--muted); margin:-2px 0 6px; line-height:1.45; }
   #tomap { position:fixed; right:14px; bottom:18px; z-index:1200; display:none; background:#222; color:#fff; font-size:20px; font-weight:bold; padding:12px 18px; border-radius:999px; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,.4); }
   #tomap.show { display:block; }
@@ -130,47 +132,47 @@ const GROUPS = [
 // 雙北餐廳
 const R = [
  // 信義
- {g:"xinyi", name:"SEA TO SKY", addr:"台北市忠孝東路五段68號47樓", tel:"02-2758-1116", mrt:"市政府站，步行約 3 分", exit:"3號出口", note:"", ll:[25.0406,121.5669], tiers:STD, deal:"最優兩人同行一人免費"},
- {g:"xinyi", name:"Smith & Wollensky 牛排館（台北店）", addr:"台北市信義區松智路17號47樓（微風南山）", tel:"02-2345-5647", mrt:"台北101/世貿站，步行約 5 分", exit:"4號出口", note:"", ll:[25.0343,121.5674], tiers:STD, deal:"最優兩人同行一人免費"},
- {g:"xinyi", name:"The Ukai Taipei（鐵板燒・割烹）", addr:"台北市信義區松智路17號46樓（微風南山）", tel:"02-7730-1166", mrt:"台北101/世貿站，步行約 5 分", exit:"4號出口", note:"", ll:[25.0342,121.5671], deal:"每滿 NT$15,000（不含服務費）折 NT$2,000", extra:"可累加，一卡每餐期最多折 NT$8,000；滿 3 萬送重箱下午茶 2 套、滿 6 萬送 4 套"},
- {g:"xinyi", name:"小小樹食（微風南山店）", addr:"台北市信義區松智路17號6樓", tel:"02-2723-5706", mrt:"台北101/世貿站，步行約 5 分", exit:"4號出口", note:"", ll:[25.0344,121.5676], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
- {g:"xinyi", name:"Wildwood 牛排館", addr:"台北市信義區松壽路9號4樓（信義新天地A9）", tel:"02-2722-8886", mrt:"市政府站，步行約 9 分", exit:"3號出口", note:"", ll:[25.0364,121.5667], tiers:STD, deal:"最優兩人同行一人免費"},
- {g:"xinyi", name:"Gubami Social", addr:"台北市信義區松壽路9號6樓（信義新天地A9）", tel:"02-2758-8501", mrt:"市政府站，步行約 9 分", exit:"3號出口", note:"", ll:[25.0365,121.5665], deal:"2～4人 <b>75折</b>", extra:"每桌優惠最多 4 人"},
- {g:"xinyi", name:"台北君悅酒店：凱菲屋、Ziga Zaga、彩日本料理", addr:"台北市信義區松壽路2號", tel:"02-2720-1230", mrt:"台北101/世貿站，步行約 3 分", exit:"2號出口", note:"", ll:[25.0352,121.5631], tiers:STD, deal:"最優兩人同行一人免費", extra:"凱菲屋早餐不適用"},
- {g:"xinyi", name:"台北君悅酒店：漂亮廣式海鮮餐廳、茶苑", addr:"台北市信義區松壽路2號", tel:"02-2720-1230", mrt:"台北101/世貿站，步行約 3 分", exit:"2號出口", note:"", ll:[25.035,121.5629], tiers:[["1人","85折"],["2–4人","75折"],["5–12人","85折"]], deal:"最多 <b>75折</b>"},
- {g:"xinyi", name:"漢來名人坊（台北世貿店）", addr:"台北市信義區基隆路一段333號34樓（國貿大樓）", tel:"02-2723-2938", mrt:"台北101/世貿站，步行約 4 分", exit:"2號出口", note:"", ll:[25.0344,121.5612], tiers:STD, deal:"最優兩人同行一人免費"},
- {g:"xinyi", name:"寒舍艾美酒店：寒舍食譜、北緯二十五", addr:"台北市信義區松仁路38號", tel:"02-6622-8018", mrt:"市政府站，步行約 8 分", exit:"3號出口", note:"", ll:[25.0382,121.568], deal:"1～10人 <b>85折</b>", extra:"寒舍食譜限午餐、晚餐；北緯二十五全日"},
+ {food:"海鮮餐廳，47 樓高空景觀、可看夜景；評論常提到龍蝦。", warn:"", g:"xinyi", name:"SEA TO SKY", addr:"台北市忠孝東路五段68號47樓", tel:"02-2758-1116", mrt:"市政府站，步行約 3 分", exit:"3號出口", note:"", ll:[25.0406,121.5669], tiers:STD, deal:"最優兩人同行一人免費"},
+ {food:"美式牛排館，47 樓景觀；評論常提到帶骨牛排、龍蝦、干貝。", warn:"", g:"xinyi", name:"Smith & Wollensky 牛排館（台北店）", addr:"台北市信義區松智路17號47樓（微風南山）", tel:"02-2345-5647", mrt:"台北101/世貿站，步行約 5 分", exit:"4號出口", note:"", ll:[25.0343,121.5674], tiers:STD, deal:"最優兩人同行一人免費"},
+ {food:"日式鐵板燒與割烹（日式套餐料理），46 樓景觀；評論常提到鮑魚、炒飯。", warn:"", g:"xinyi", name:"The Ukai Taipei（鐵板燒・割烹）", addr:"台北市信義區松智路17號46樓（微風南山）", tel:"02-7730-1166", mrt:"台北101/世貿站，步行約 5 分", exit:"4號出口", note:"", ll:[25.0342,121.5671], deal:"每滿 NT$15,000（不含服務費）折 NT$2,000", extra:"可累加，一卡每餐期最多折 NT$8,000；滿 3 萬送重箱下午茶 2 套、滿 6 萬送 4 套"},
+ {food:"小小樹食：蔬食（素食）餐廳，評論常提到松露料理、戚風蛋糕、皮蛋豆腐。", warn:"", g:"xinyi", name:"小小樹食（微風南山店）", addr:"台北市信義區松智路17號6樓", tel:"02-2723-5706", mrt:"台北101/世貿站，步行約 5 分", exit:"4號出口", note:"", ll:[25.0344,121.5676], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ {food:"原木燒烤牛排與海鮮；評論常提到生蠔、烤玉米、巴斯克乳酪蛋糕。", warn:"", g:"xinyi", name:"Wildwood 牛排館", addr:"台北市信義區松壽路9號4樓（信義新天地A9）", tel:"02-2722-8886", mrt:"市政府站，步行約 9 分", exit:"3號出口", note:"", ll:[25.0364,121.5667], tiers:STD, deal:"最優兩人同行一人免費"},
+ {food:"台菜餐廳；評論常提到臭豆腐、蝦多士、蚵仔煎。", warn:"Google 地圖顯示這家店已「永久歇業」，但官方活動頁仍列出。去之前務必先打電話確認。", g:"xinyi", name:"Gubami Social", addr:"台北市信義區松壽路9號6樓（信義新天地A9）", tel:"02-2758-8501", mrt:"市政府站，步行約 9 分", exit:"3號出口", note:"", ll:[25.0365,121.5665], deal:"2～4人 <b>75折</b>", extra:"每桌優惠最多 4 人"},
+ {food:"凱菲屋：自助餐（生魚片、牛排、羊排）｜Ziga Zaga：義大利菜，晚上有現場駐唱｜彩日本料理：日本料理。", warn:"", g:"xinyi", name:"台北君悅酒店：凱菲屋、Ziga Zaga、彩日本料理", addr:"台北市信義區松壽路2號", tel:"02-2720-1230", mrt:"台北101/世貿站，步行約 3 分", exit:"2號出口", note:"", ll:[25.0352,121.5631], tiers:STD, deal:"最優兩人同行一人免費", extra:"凱菲屋早餐不適用"},
+ {food:"漂亮：廣式海鮮與港式點心（燒鵝、蝦餃、叉燒包）｜茶苑：素食自助餐、下午茶。", warn:"", g:"xinyi", name:"台北君悅酒店：漂亮廣式海鮮餐廳、茶苑", addr:"台北市信義區松壽路2號", tel:"02-2720-1230", mrt:"台北101/世貿站，步行約 3 分", exit:"2號出口", note:"", ll:[25.035,121.5629], tiers:[["1人","85折"],["2–4人","75折"],["5–12人","85折"]], deal:"最多 <b>75折</b>"},
+ {food:"粵菜（廣東菜），34 樓景觀，常見家庭聚餐。", warn:"", g:"xinyi", name:"漢來名人坊（台北世貿店）", addr:"台北市信義區基隆路一段333號34樓（國貿大樓）", tel:"02-2723-2938", mrt:"台北101/世貿站，步行約 4 分", exit:"2號出口", note:"", ll:[25.0344,121.5612], tiers:STD, deal:"最優兩人同行一人免費"},
+ {food:"寒舍食譜：中式粥品與港點（粥、蘿蔔糕、腸粉）｜北緯二十五：咖啡廳，有自助餐和下午茶。", warn:"", g:"xinyi", name:"寒舍艾美酒店：寒舍食譜、北緯二十五", addr:"台北市信義區松仁路38號", tel:"02-6622-8018", mrt:"市政府站，步行約 8 分", exit:"3號出口", note:"", ll:[25.0382,121.568], deal:"1～10人 <b>85折</b>", extra:"寒舍食譜限午餐、晚餐；北緯二十五全日"},
  // 東區
- {g:"east", name:"漢來名人坊（台北大巨蛋店）", addr:"台北市信義區忠孝東路四段505號8樓（遠東 Garden City）", tel:"02-8773-2111", mrt:"國父紀念館站，步行約 1 分", exit:"5號出口（地下可通）", note:"", ll:[25.0427,121.5584], tiers:STD, deal:"最優兩人同行一人免費"},
- {g:"east", name:"國聯大飯店：北馥樓上海料理、板石咖啡廳", addr:"台北市大安區光復南路200號", tel:"02-2773-1515（北馥樓分機185／板石分機146）", telnum:"02-2773-1515", mrt:"國父紀念館站，步行約 2 分", exit:"2號出口", note:"", ll:[25.0422,121.5573], deal:"1～10人 <b>75折</b>"},
+ {food:"粵菜（廣東菜），與世貿店同品牌。", warn:"", g:"east", name:"漢來名人坊（台北大巨蛋店）", addr:"台北市信義區忠孝東路四段505號8樓（遠東 Garden City）", tel:"02-8773-2111", mrt:"國父紀念館站，步行約 1 分", exit:"5號出口（地下可通）", note:"", ll:[25.0427,121.5584], tiers:STD, deal:"最優兩人同行一人免費"},
+ {food:"北馥樓：上海菜（東坡肉、菜飯、醃篤鮮）｜板石：西餐廳。", warn:"", g:"east", name:"國聯大飯店：北馥樓上海料理、板石咖啡廳", addr:"台北市大安區光復南路200號", tel:"02-2773-1515（北馥樓分機185／板石分機146）", telnum:"02-2773-1515", mrt:"國父紀念館站，步行約 2 分", exit:"2號出口", note:"", ll:[25.0422,121.5573], deal:"1～10人 <b>75折</b>"},
  // 大安
- {g:"daan", name:"台北遠東香格里拉：ibuki 日本料理、遠東Café", addr:"台北市大安區敦化南路二段201號", tel:"02-7711-2080", mrt:"六張犁站，步行約 9 分", exit:"", note:"", ll:[25.0267,121.5496], tiers:STD, deal:"最優兩人同行一人免費", extra:"遠東Café 早餐不適用"},
- {g:"daan", name:"燈燈庵（台北）", addr:"台北市大安區敦化南路二段81巷20號", tel:"02-2705-0101", mrt:"信義安和站，步行約 8 分", exit:"3號出口", note:"", ll:[25.0298,121.5501], tiers:STD, deal:"最優兩人同行一人免費", extra:"每位送一杯當日精選酒；不含酒水、服務費"},
- {g:"daan", name:"阪前鐵板燒（台北安和店）", addr:"台北市大安區安和路一段116號", tel:"02-2784-0068", mrt:"信義安和站，步行約 1 分", exit:"4號出口", note:"", ll:[25.0338,121.5523], deal:"<b>平日</b> 2人以上同行，<b>1人免費</b>", extra:"週六、週日不適用；不含酒水"},
- {g:"daan", name:"小小樹食（大安店）", addr:"台北市大安區大安路一段116巷17號", tel:"02-2778-2277", mrt:"忠孝復興站，步行約 4 分", exit:"", note:"忠孝敦化站走過去也約 4 分", ll:[25.0399,121.5448], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
- {g:"daan", name:"小小樹食（敦南店）", addr:"台北市大安區敦化南路二段39-1號", tel:"02-2700-0313", mrt:"信義安和站，步行約 7 分", exit:"3號出口", note:"", ll:[25.0316,121.5492], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
- {g:"daan", name:"小小樹食（0km山物所店）", addr:"台北市大安區金山南路二段203巷34號", tel:"02-2391-0536", mrt:"古亭站，步行約 10 分", exit:"5號出口", note:"東門站走過去也約 10 分", ll:[25.0277,121.528], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ {food:"ibuki：日本料理（懷石、鐵板燒、和牛）｜遠東Café：國際自助餐（生魚片、松葉蟹、烤鴨、印度料理）。", warn:"", g:"daan", name:"台北遠東香格里拉：ibuki 日本料理、遠東Café", addr:"台北市大安區敦化南路二段201號", tel:"02-7711-2080", mrt:"六張犁站，步行約 9 分", exit:"", note:"", ll:[25.0267,121.5496], tiers:STD, deal:"最優兩人同行一人免費", extra:"遠東Café 早餐不適用"},
+ {food:"日式懷石料理（套餐），評論常提到生魚片和創意料理。", warn:"", g:"daan", name:"燈燈庵（台北）", addr:"台北市大安區敦化南路二段81巷20號", tel:"02-2705-0101", mrt:"信義安和站，步行約 8 分", exit:"3號出口", note:"", ll:[25.0298,121.5501], tiers:STD, deal:"最優兩人同行一人免費", extra:"每位送一杯當日精選酒；不含酒水、服務費"},
+ {food:"鐵板燒；評論常提到龍蝦、鮑魚、炒飯、舒芙蕾。", warn:"", g:"daan", name:"阪前鐵板燒（台北安和店）", addr:"台北市大安區安和路一段116號", tel:"02-2784-0068", mrt:"信義安和站，步行約 1 分", exit:"4號出口", note:"", ll:[25.0338,121.5523], deal:"<b>平日</b> 2人以上同行，<b>1人免費</b>", extra:"週六、週日不適用；不含酒水"},
+ {food:"小小樹食：蔬食（素食）餐廳，評論常提到松露料理、戚風蛋糕、皮蛋豆腐。", warn:"", g:"daan", name:"小小樹食（大安店）", addr:"台北市大安區大安路一段116巷17號", tel:"02-2778-2277", mrt:"忠孝復興站，步行約 4 分", exit:"", note:"忠孝敦化站走過去也約 4 分", ll:[25.0399,121.5448], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ {food:"小小樹食：蔬食（素食）餐廳，評論常提到松露料理、戚風蛋糕、皮蛋豆腐。", warn:"", g:"daan", name:"小小樹食（敦南店）", addr:"台北市大安區敦化南路二段39-1號", tel:"02-2700-0313", mrt:"信義安和站，步行約 7 分", exit:"3號出口", note:"", ll:[25.0316,121.5492], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ {food:"小小樹食：蔬食（素食）餐廳，評論常提到松露料理、戚風蛋糕、皮蛋豆腐。", warn:"", g:"daan", name:"小小樹食（0km山物所店）", addr:"台北市大安區金山南路二段203巷34號", tel:"02-2391-0536", mrt:"古亭站，步行約 10 分", exit:"5號出口", note:"東門站走過去也約 10 分", ll:[25.0277,121.528], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
  // 中山・台北車站
- {g:"central", name:"台北晶華酒店：栢麗廳、azie、上庭酒廊、Robin's 牛排屋／鐵板燒、晶華軒、三燔本家", addr:"台北市中山區中山北路二段39巷3號", tel:"02-2521-5000", mrt:"中山站，步行約 6 分", exit:"3號出口", note:"", ll:[25.0542,121.5243], deal:"1～12人 <b>88折</b>"},
- {g:"central", name:"BeApe", addr:"台北市中山北路二段72巷1號2樓", tel:"", mrt:"雙連站，步行約 3 分", exit:"2號出口", note:"", ll:[25.0572,121.5225], deal:"2～4人 <b>75折</b>", extra:"不接電話訂位，請上官網訂位：beape.com.tw", web:"https://www.beape.com.tw/beape/zh/menu.html"},
- {g:"central", name:"Gras", addr:"台北市中山區民權西路56巷2號", tel:"", mrt:"民權西路站，步行約 5 分", exit:"9號出口", note:"", ll:[25.0625,121.5204], deal:"2～4人 <b>75折</b>", extra:"不接電話訂位，請上官網訂位：gras.tw", web:"https://gras.tw/zh/index.html"},
- {g:"central", name:"君品酒店：Ciao、茶苑", addr:"台北市大同區承德路一段3號6樓", tel:"0975-684-833", mrt:"台北車站，步行約 6 分", exit:"Y3 出口（京站）", note:"", ll:[25.0493,121.517], tiers:STD, deal:"最優兩人同行一人免費"},
- {g:"central", name:"君品酒店：頤宮中餐廳", addr:"台北市大同區承德路一段3號17樓", tel:"02-2181-9985", mrt:"台北車站，步行約 6 分", exit:"Y3 出口（京站）", note:"", ll:[25.0491,121.5168], deal:"1～12人 <b>85折</b>", extra:"另一支電話 02-2181-9986"},
- {g:"central", name:"台北喜來登大飯店：十二廚、安東廳、辰園、桃山、比薩屋、SUKHOTHAI、大廳酒吧", addr:"台北市中正區忠孝東路一段12號", tel:"02-2321-1818", mrt:"善導寺站，步行約 1 分", exit:"2號出口", note:"", ll:[25.0446,121.522], deal:"1～10人 <b>85折</b>", extra:"各餐廳限午餐、晚餐；大廳酒吧全日"},
- {g:"central", name:"寒居酒店 Be Good", addr:"台北市中山區松江路116號", tel:"02-6600-8000", mrt:"松江南京站，步行約 1 分", exit:"8號出口", note:"", ll:[25.0517,121.5328], deal:"1～10人 <b>85折</b>", extra:"限午餐、晚餐"},
- {g:"central", name:"慕舍酒店：Molino de Urdaniz 渥達尼斯磨坊", addr:"台北市中山區建國北路一段61號1樓", tel:"02-2500-6832", mrt:"松江南京站，步行約 6 分", exit:"6號出口", note:"", ll:[25.0506,121.5371], tiers:STD, deal:"最優兩人同行一人免費", extra:"只限午間或晚間套餐；每位送一杯當日精選酒"},
+ {food:"栢麗廳：自助餐｜azie：亞洲融合料理（牛肉麵、牛排、龍蝦），有現場演奏｜晶華軒：粵菜｜三燔本家：日式壽喜燒・涮涮鍋｜Robin's：牛排屋與鐵板燒｜上庭酒廊：酒廊。", warn:"", g:"central", name:"台北晶華酒店：栢麗廳、azie、上庭酒廊、Robin's 牛排屋／鐵板燒、晶華軒、三燔本家", addr:"台北市中山區中山北路二段39巷3號", tel:"02-2521-5000", mrt:"中山站，步行約 6 分", exit:"3號出口", note:"", ll:[25.0542,121.5243], deal:"1～12人 <b>88折</b>"},
+ {food:"法式餐廳（套餐）；評論常提到馬賽魚湯、鴨腿、黑松露。", warn:"", g:"central", name:"BeApe", addr:"台北市中山北路二段72巷1號2樓", tel:"", mrt:"雙連站，步行約 3 分", exit:"2號出口", note:"", ll:[25.0572,121.5225], deal:"2～4人 <b>75折</b>", extra:"不接電話訂位，請上官網訂位：beape.com.tw", web:"https://www.beape.com.tw/beape/zh/menu.html"},
+ {food:"法國餐廳；評論常提到鵝肉、豬腳等料理。", warn:"", g:"central", name:"Gras", addr:"台北市中山區民權西路56巷2號", tel:"", mrt:"民權西路站，步行約 5 分", exit:"9號出口", note:"", ll:[25.0625,121.5204], deal:"2～4人 <b>75折</b>", extra:"不接電話訂位，請上官網訂位：gras.tw", web:"https://gras.tw/zh/index.html"},
+ {food:"Ciao：義大利餐廳（牛排、海鮮，有自助吧）｜茶苑：詳見官網。", warn:"", g:"central", name:"君品酒店：Ciao、茶苑", addr:"台北市大同區承德路一段3號6樓", tel:"0975-684-833", mrt:"台北車站，步行約 6 分", exit:"Y3 出口（京站）", note:"", ll:[25.0493,121.517], tiers:STD, deal:"最優兩人同行一人免費"},
+ {food:"粵菜（廣東菜）。", warn:"", g:"central", name:"君品酒店：頤宮中餐廳", addr:"台北市大同區承德路一段3號17樓", tel:"02-2181-9985", mrt:"台北車站，步行約 6 分", exit:"Y3 出口（京站）", note:"", ll:[25.0491,121.5168], deal:"1～12人 <b>85折</b>", extra:"另一支電話 02-2181-9986"},
+ {food:"十二廚：自助餐｜安東廳：牛排館（套餐）｜辰園：粵菜（烤鴨）｜桃山：日本懷石料理｜SUKHOTHAI：泰式料理｜比薩屋：披薩｜大廳酒吧：酒吧。", warn:"", g:"central", name:"台北喜來登大飯店：十二廚、安東廳、辰園、桃山、比薩屋、SUKHOTHAI、大廳酒吧", addr:"台北市中正區忠孝東路一段12號", tel:"02-2321-1818", mrt:"善導寺站，步行約 1 分", exit:"2號出口", note:"", ll:[25.0446,121.522], deal:"1～10人 <b>85折</b>", extra:"各餐廳限午餐、晚餐；大廳酒吧全日"},
+ {food:"烘焙坊・咖啡・餐廳，評論常提到牛排、薄餅、班尼迪克蛋。", warn:"", g:"central", name:"寒居酒店 Be Good", addr:"台北市中山區松江路116號", tel:"02-6600-8000", mrt:"松江南京站，步行約 1 分", exit:"8號出口", note:"", ll:[25.0517,121.5328], deal:"1～10人 <b>85折</b>", extra:"限午餐、晚餐"},
+ {food:"西班牙料理（套餐），評論常提到米其林；每位送一杯酒。", warn:"", g:"central", name:"慕舍酒店：Molino de Urdaniz 渥達尼斯磨坊", addr:"台北市中山區建國北路一段61號1樓", tel:"02-2500-6832", mrt:"松江南京站，步行約 6 分", exit:"6號出口", note:"", ll:[25.0506,121.5371], tiers:STD, deal:"最優兩人同行一人免費", extra:"只限午間或晚間套餐；每位送一杯當日精選酒"},
  // 大直
- {g:"dazhi", q:"台北萬豪酒店", name:"台北萬豪酒店：Garden Kitchen、Mark's Teppanyaki、INGE'S、宴客樓、Lobby Lounge、KOUMA 小馬", addr:"台北市中山區樂群二路199號", tel:"02-8502-9999", mrt:"劍南路站，步行約 11 分", exit:"2號出口", note:"", ll:[25.0805,121.5589], tiers:STD, deal:"最優兩人同行一人免費"},
- {g:"dazhi", name:"台北美福大飯店：彩匯自助、晴山日本料理、米香台菜、GMT 義大利、潮粵坊", addr:"台北市中山區樂群二路55號", tel:"02-7722-3399", mrt:"劍南路站，步行約 10 分", exit:"3號出口", note:"", ll:[25.0809,121.5535], tiers:STD, deal:"最優兩人同行一人免費", extra:"彩匯自助餐不適用早餐、下午茶"},
- {g:"dazhi", name:"牛琅溫體牛火鍋（春大直店）", addr:"台北市中山區樂群三路303號3樓", tel:"02-8502-7711", mrt:"劍南路站，步行約 10 分", exit:"1號出口", note:"", ll:[25.0828,121.5603], tiers:STD, deal:"最優兩人同行一人免費", extra:"不含酒水、服務費"},
- {g:"dazhi", name:"小小樹食（忠泰店）", addr:"台北市中山區樂群三路200號4樓（NOKE 忠泰樂生活）", tel:"02-8502-0989", mrt:"劍南路站，步行約 6 分", exit:"2號出口", note:"", ll:[25.0825,121.557], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ {food:"Garden Kitchen：自助餐｜Mark's：鐵板燒｜INGE'S：牛排燒烤，有露台夜景｜宴客樓：中餐廳｜KOUMA 小馬：日本料理（握壽司）｜Lobby Lounge：大廳酒廊。", warn:"", g:"dazhi", q:"台北萬豪酒店", name:"台北萬豪酒店：Garden Kitchen、Mark's Teppanyaki、INGE'S、宴客樓、Lobby Lounge、KOUMA 小馬", addr:"台北市中山區樂群二路199號", tel:"02-8502-9999", mrt:"劍南路站，步行約 11 分", exit:"2號出口", note:"", ll:[25.0805,121.5589], tiers:STD, deal:"最優兩人同行一人免費"},
+ {food:"彩匯：自助餐｜晴山：日本料理｜米香：台菜｜GMT：義大利菜｜潮粵坊：港式・潮州菜。", warn:"", g:"dazhi", name:"台北美福大飯店：彩匯自助、晴山日本料理、米香台菜、GMT 義大利、潮粵坊", addr:"台北市中山區樂群二路55號", tel:"02-7722-3399", mrt:"劍南路站，步行約 10 分", exit:"3號出口", note:"", ll:[25.0809,121.5535], tiers:STD, deal:"最優兩人同行一人免費", extra:"彩匯自助餐不適用早餐、下午茶"},
+ {food:"溫體牛肉火鍋。", warn:"", g:"dazhi", name:"牛琅溫體牛火鍋（春大直店）", addr:"台北市中山區樂群三路303號3樓", tel:"02-8502-7711", mrt:"劍南路站，步行約 10 分", exit:"1號出口", note:"", ll:[25.0828,121.5603], tiers:STD, deal:"最優兩人同行一人免費", extra:"不含酒水、服務費"},
+ {food:"小小樹食：蔬食（素食）餐廳，評論常提到松露料理、戚風蛋糕、皮蛋豆腐。", warn:"", g:"dazhi", name:"小小樹食（忠泰店）", addr:"台北市中山區樂群三路200號4樓（NOKE 忠泰樂生活）", tel:"02-8502-0989", mrt:"劍南路站，步行約 6 分", exit:"2號出口", note:"", ll:[25.0825,121.557], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
  // 士林
- {g:"shilin", name:"台北士林萬麗酒店：士林廚房、萬麗軒、R bar 逸庭、Tea Lab 茶坊", addr:"台北市士林區中山北路五段470巷8號", tel:"02-8861-2389", mrt:"士林站，步行約 6 分", exit:"1號出口", note:"", ll:[25.0932,121.5293], tiers:[["1人","75折"],["2人","5折"],["3人","67折"],["4–12人","75折"]], deal:"士林廚房、萬麗軒：最優兩人同行一人免費", extra:"R bar 逸庭、Tea Lab 茶坊：1～12人 75折"},
- {g:"shilin", q:"漢來海港 台北天母SOGO店", name:"漢來海港（天母店）", addr:"台北市士林區中山北路六段77號7樓（天母SOGO）", tel:"07-412-8068", mrt:"芝山站，步行約 6 分", exit:"1號出口", note:"", ll:[25.1047,121.5245], deal:"1～8人 <b>8折</b>", extra:"官方頁只列這支訂位電話；12 歲以上算一人"},
+ {food:"士林廚房：西餐廳｜萬麗軒：粵菜｜R bar 逸庭：酒吧｜Tea Lab：茶坊。", warn:"", g:"shilin", name:"台北士林萬麗酒店：士林廚房、萬麗軒、R bar 逸庭、Tea Lab 茶坊", addr:"台北市士林區中山北路五段470巷8號", tel:"02-8861-2389", mrt:"士林站，步行約 6 分", exit:"1號出口", note:"", ll:[25.0932,121.5293], tiers:[["1人","75折"],["2人","5折"],["3人","67折"],["4–12人","75折"]], deal:"士林廚房、萬麗軒：最優兩人同行一人免費", extra:"R bar 逸庭、Tea Lab 茶坊：1～12人 75折"},
+ {food:"自助餐（buffet）。", warn:"", g:"shilin", q:"漢來海港 台北天母SOGO店", name:"漢來海港（天母店）", addr:"台北市士林區中山北路六段77號7樓（天母SOGO）", tel:"07-412-8068", mrt:"芝山站，步行約 6 分", exit:"1號出口", note:"", ll:[25.1047,121.5245], deal:"1～8人 <b>8折</b>", extra:"官方頁只列這支訂位電話；12 歲以上算一人"},
  // 南港
- {g:"nangang", q:"東方樓 台北漢來店", name:"台北漢來東方樓", addr:"台北市南港區經貿一路168號3樓", tel:"02-2788-1618", mrt:"南港展覽館站，步行約 7 分", exit:"1號出口", note:"", ll:[25.0584,121.6192], tiers:STD, deal:"最優兩人同行一人免費"},
+ {food:"粵菜（廣東菜）。", warn:"", g:"nangang", q:"東方樓 台北漢來店", name:"台北漢來東方樓", addr:"台北市南港區經貿一路168號3樓", tel:"02-2788-1618", mrt:"南港展覽館站，步行約 7 分", exit:"1號出口", note:"", ll:[25.0584,121.6192], tiers:STD, deal:"最優兩人同行一人免費"},
  // 板橋
- {g:"banqiao", name:"台北新板希爾頓酒店：悅市集全日餐廳、青雅中餐廳", addr:"新北市板橋區民權路88號", tel:"02-2958-3000", mrt:"板橋站，步行約 4 分", exit:"新板特區方向出口", note:"", ll:[25.0114,121.4624], tiers:STD, deal:"最優兩人同行一人免費", extra:"早餐不適用"},
+ {food:"悅市集：自助餐｜青雅：中餐廳。", warn:"", g:"banqiao", name:"台北新板希爾頓酒店：悅市集全日餐廳、青雅中餐廳", addr:"新北市板橋區民權路88號", tel:"02-2958-3000", mrt:"板橋站，步行約 4 分", exit:"新板特區方向出口", note:"", ll:[25.0114,121.4624], tiers:STD, deal:"最優兩人同行一人免費", extra:"早餐不適用"},
 ];
 
 const WINE = [
@@ -233,7 +235,7 @@ const pinHtml = r => `<span class="n">${r.no}</span>${esc(shortName(r))}`;
 const mapLink = r => r.q ? gmapQ(r.q) : gmap(r.name, r.addr);
 const popupHtml = r => {
   const telLine = r.tel ? `<a href="${telHref(r.telnum||r.tel)}">📞 ${esc(r.tel)}</a><br>` : "";
-  return `<div class="pop"><b>${r.no}. ${esc(r.name)}</b><br>🚇 ${esc(r.mrt)}<br>${r.exit ? "出口：" + esc(r.exit) + "（估計）<br>" : ""}💳 ${r.deal}<br>${telLine}<a href="${mapLink(r)}" target="_blank" rel="noopener">用 Google 地圖開啟</a><br><a href="#r${r.no}">看詳細 ↓</a></div>`;
+  return `<div class="pop"><b>${r.no}. ${esc(r.name)}</b><br>${r.warn ? "<b style=\"color:#b3261e\">⚠️ 可能已歇業，請先來電</b><br>" : ""}🚇 ${esc(r.mrt)}<br>${r.exit ? "出口：" + esc(r.exit) + "（估計）<br>" : ""}💳 ${r.deal}<br>${telLine}<a href="${mapLink(r)}" target="_blank" rel="noopener">用 Google 地圖開啟</a><br><a href="#r${r.no}">看詳細 ↓</a></div>`;
 };
 let focusMarker = () => {};
 let mapReady = false;
@@ -314,6 +316,7 @@ GROUPS.forEach(g=>{
     const telBtn = r.tel ? `<a class="btn tel" href="${telHref(r.telnum||r.tel)}">📞 打電話訂位</a>` : (r.web ? `<a class="btn tel" href="${r.web}" target="_blank" rel="noopener">🌐 線上訂位</a>` : "");
     html += `<article class="card" id="r${r.no}">
       <h3><span class="num">${r.no}</span>${esc(r.name.split("：")[0])}</h3>${r.name.includes("：") ? `<div class="rest">${esc(r.name.split("：")[1])}</div>` : ""}
+      ${r.warn ? `<div class="warn">⚠️ ${esc(r.warn)}</div>` : ""}<div class="food">🍽️ ${esc(r.food).split("｜").join("<br>")}</div>
       <div class="row"><span class="label">捷運</span>🚇 ${esc(r.mrt)}<span class="src">（Google 地圖）</span></div>
       <div class="row"><span class="label">出口</span>${r.exit ? esc(r.exit) + "<span class=\"src\">（估計）</span>" : "<span class=\"src\">請看站內指標</span>"}</div>${r.note ? `<div class="row extra">・${esc(r.note)}</div>` : ""}
       <div class="row"><span class="label">地址</span>${esc(r.addr)}</div>
