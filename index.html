@@ -22,7 +22,14 @@
   .notice b { color:var(--accent); }
   #map { height:60vh; min-height:340px; margin:0 12px; border-radius:12px; border:1px solid var(--line); }
   .maphint { margin:6px 14px 0; font-size:17px; color:var(--muted); }
-  nav.jump { display:flex; flex-wrap:wrap; gap:8px; margin:14px 12px; }
+  nav.jump { position:sticky; top:0; z-index:1100; display:flex; gap:8px; margin:14px 0 0; padding:10px 12px; overflow-x:auto; background:rgba(250,248,245,.97); border-bottom:1px solid var(--line); -webkit-overflow-scrolling:touch; }
+  nav.jump a { white-space:nowrap; flex:0 0 auto; }
+  section.group, .card { scroll-margin-top:72px; }
+  .rest { font-size:18px; color:var(--muted); margin:-2px 0 6px; line-height:1.45; }
+  #tomap { position:fixed; right:14px; bottom:18px; z-index:1200; display:none; background:#222; color:#fff; font-size:20px; font-weight:bold; padding:12px 18px; border-radius:999px; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,.4); }
+  #tomap.show { display:block; }
+  .pop { font-size:18px; line-height:1.5; }
+  .gpin { position:relative; margin-bottom:8px; }
   nav.jump a { font-size:18px; padding:8px 12px; border-radius:999px; background:#fff; border:2px solid var(--line); color:var(--ink); text-decoration:none; }
   section.group { margin:22px 12px; }
   section.group > h2 { font-size:24px; margin:0 0 4px; padding:8px 12px; border-radius:8px; color:#fff; }
@@ -34,8 +41,9 @@
   .label { display:inline-block; min-width:3.2em; font-weight:bold; color:var(--muted); }
   .deal { background:#fdecea; border-radius:8px; padding:8px 12px; margin:8px 0; }
   .deal b { color:var(--accent); font-size:22px; }
-  table.tiers { border-collapse:collapse; margin-top:6px; font-size:18px; }
-  table.tiers td { border:1px solid #e3c4c0; padding:2px 10px; text-align:center; background:#fff; }
+  .tiers { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px; }
+  .tier { background:#fff; border:1px solid #e3c4c0; border-radius:8px; text-align:center; padding:4px 2px; font-size:17px; line-height:1.3; }
+  .tier b { display:block; font-size:21px; color:var(--accent); }
   .src { font-size:16px; color:var(--muted); }
   .extra { font-size:18px; color:#7a2e00; margin-top:4px; }
   .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
@@ -48,10 +56,11 @@
   .other details { border-top:1px solid var(--line); padding:8px 0; }
   .other summary { font-size:20px; font-weight:bold; cursor:pointer; }
   .other .o { font-size:18px; margin:8px 0 8px 6px; }
-  footer { margin:20px 12px 40px; font-size:16px; color:var(--muted); }
+  footer { margin:20px 12px 100px; font-size:16px; color:var(--muted); }
   .leaflet-popup-content { font-size:18px; line-height:1.5; }
   .leaflet-popup-content b { font-size:20px; }
-  .pin { position:absolute; left:0; top:0; transform:translate(-50%, calc(-100% - 8px)); white-space:nowrap; background:#b3261e; color:#fff; border:2px solid #fff; border-radius:10px; padding:3px 9px; font-weight:bold; font-size:16px; line-height:1.3; box-shadow:0 1px 5px rgba(0,0,0,.5); }
+  .lpin { position:absolute; left:0; top:0; transform:translate(-50%, calc(-100% - 8px)); }
+  .pin { white-space:nowrap; background:#b3261e; color:#fff; border:2px solid #fff; border-radius:10px; padding:3px 9px; font-weight:bold; font-size:16px; line-height:1.3; box-shadow:0 1px 5px rgba(0,0,0,.5); }
   .pin::after { content:""; position:absolute; left:50%; bottom:-9px; margin-left:-7px; border:7px solid transparent; border-top-color:#b3261e; border-bottom:0; }
   .pin .n { display:inline-block; background:#fff; color:#b3261e; border-radius:999px; min-width:1.5em; padding:0 4px; margin-right:5px; text-align:center; font-size:14px; }
 </style>
@@ -91,12 +100,19 @@
 
 <footer>
   <p>資料來源：<a href="https://travel.mastervip.com.tw/index_list.php?id=3357&amp;type=2&amp;year=2026">Mastercard 星展飛行世界之極卡－頂級饗宴活動頁</a>。優惠內容、地址、電話依官方頁整理；步行時間為 Google 地圖從該捷運站走到餐廳的步行時間（2026/12 查詢）；Google 地圖不提供台北捷運的出口資訊，所以出口編號是估計，請以站內指標為準。實際優惠以餐廳及銀行公告為準。</p>
-  <p>地圖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+  <p id="mapcredit"></p>
 </footer>
 
+<a id="tomap" href="#map">🗺️ 回地圖</a>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
+// ====== 設定 ======
+// 要用 Google 地圖：把 Google Maps API 金鑰貼在下面兩個引號中間。留空就會使用 OpenStreetMap 地圖。
+const GOOGLE_MAPS_KEY = "";
+// Google 的 Map ID（顯示店名標籤需要）。可以先用 DEMO_MAP_ID，之後要換成自己在 Google Cloud 建立的 Map ID 也可以。
+const GOOGLE_MAP_ID = "DEMO_MAP_ID";
+
 // 標準「5折起」級距
 const STD = [["1人","85折"],["2人","5折"],["3人","67折"],["4人","75折"],["5人","8折"],["6–12人","85折"]];
 
@@ -207,27 +223,83 @@ const telHref = t => { const m = String(t).match(/(0[\d-]{7,})(?:\s*(?:分機|#)
 // 編號
 R.forEach((r,i)=> r.no = i+1);
 
-// 地圖
-const map = L.map("map", {tap:true}).setView([25.05,121.545], 12);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
-const cluster = L.markerClusterGroup({maxClusterRadius:70, spiderfyOnMaxZoom:true, showCoverageOnHover:false});
-const markers = {};
-// 地圖標籤用的短名稱：取「：」前的飯店名；括號裡是分店才保留
-const shortName = n => n.split("：")[0].replace(/（(.*?)）/g, (m, x) => /店$/.test(x) ? " " + x : "").trim();
-R.forEach(r=>{
-  const icon = L.divIcon({className:"", html:`<div class="pin"><span class="n">${r.no}</span>${esc(shortName(r.name))}</div>`, iconSize:[0,0], iconAnchor:[0,0], popupAnchor:[0,-40]});
-  const m = L.marker(r.ll, {icon});
+// ====== 地圖 ======
+// 地圖標籤用的短名稱：太長的店名用較短的寫法，其餘取「：」前的飯店名（括號裡是分店才保留）
+const LABEL = {2:"Smith & Wollensky",3:"The Ukai",7:"君悅酒店",8:"君悅 漂亮・茶苑",9:"漢來名人坊 世貿店",10:"寒舍艾美",
+  11:"漢來名人坊 大巨蛋店",13:"遠東香格里拉",14:"燈燈庵",15:"阪前鐵板燒",22:"君品 Ciao・茶苑",23:"君品 頤宮",
+  29:"牛琅火鍋 春大直店",31:"士林萬麗酒店",32:"漢來海港 天母店",33:"漢來東方樓",34:"新板希爾頓"};
+const shortName = r => LABEL[r.no] || r.name.split("：")[0].replace(/（(.*?)）/g, (m, x) => /店$/.test(x) ? " " + x : "").trim();
+const pinHtml = r => `<span class="n">${r.no}</span>${esc(shortName(r))}`;
+const mapLink = r => r.q ? gmapQ(r.q) : gmap(r.name, r.addr);
+const popupHtml = r => {
   const telLine = r.tel ? `<a href="${telHref(r.telnum||r.tel)}">📞 ${esc(r.tel)}</a><br>` : "";
-  m.bindPopup(`<b>${r.no}. ${esc(r.name)}</b><br>🚇 ${esc(r.mrt)}<br>${r.exit ? "出口：" + esc(r.exit) + "（估計）<br>" : ""}💳 ${r.deal}<br>${telLine}<a href="${r.q ? gmapQ(r.q) : gmap(r.name,r.addr)}" target="_blank" rel="noopener">用 Google 地圖開啟</a><br><a href="#r${r.no}">看詳細 ↓</a>`);
-  cluster.addLayer(m);
-  markers[r.no] = m;
-});
-map.addLayer(cluster);
-const fitAll = () => { map.invalidateSize(); map.fitBounds(cluster.getBounds(), {padding:[50,30]}); };
-fitAll();
-window.addEventListener("load", fitAll);
+  return `<div class="pop"><b>${r.no}. ${esc(r.name)}</b><br>🚇 ${esc(r.mrt)}<br>${r.exit ? "出口：" + esc(r.exit) + "（估計）<br>" : ""}💳 ${r.deal}<br>${telLine}<a href="${mapLink(r)}" target="_blank" rel="noopener">用 Google 地圖開啟</a><br><a href="#r${r.no}">看詳細 ↓</a></div>`;
+};
+let focusMarker = () => {};
+let mapReady = false;
+const setCredit = html => { document.getElementById("mapcredit").innerHTML = html; };
+const freshMapDiv = () => { const old = document.getElementById("map"); const d = old.cloneNode(false); old.replaceWith(d); return d; };
+
+function initLeaflet(){
+  if (mapReady) return; mapReady = true;
+  freshMapDiv();
+  const map = L.map("map", {tap:true}).setView([25.05,121.545], 12);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  const cluster = L.markerClusterGroup({maxClusterRadius:70, spiderfyOnMaxZoom:true, showCoverageOnHover:false});
+  const markers = {};
+  R.forEach(r=>{
+    const icon = L.divIcon({className:"", html:`<div class="pin lpin">${pinHtml(r)}</div>`, iconSize:[0,0], iconAnchor:[0,0], popupAnchor:[0,-40]});
+    const m = L.marker(r.ll, {icon}).bindPopup(popupHtml(r));
+    cluster.addLayer(m); markers[r.no] = m;
+  });
+  map.addLayer(cluster);
+  const fitAll = () => { map.invalidateSize(); map.fitBounds(cluster.getBounds(), {padding:[50,30]}); };
+  fitAll(); window.addEventListener("load", fitAll);
+  focusMarker = no => { const m = markers[no]; cluster.zoomToShowLayer(m, ()=> m.openPopup()); };
+  setCredit('地圖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+}
+
+function initGoogle(){
+  let clustererReady;
+  const clustererLoaded = new Promise(res => clustererReady = res);
+  const c = document.createElement("script");
+  c.src = "https://unpkg.com/@googlemaps/markerclusterer@2.5.3/dist/index.min.js";
+  c.onload = () => clustererReady(); c.onerror = () => clustererReady();
+  document.head.appendChild(c);
+  // 金鑰無效或網址未授權時，Google 會呼叫這個函式 → 改用 OpenStreetMap
+  window.gm_authFailure = () => { mapReady = false; initLeaflet(); };
+  window.initGMap = async () => {
+    await clustererLoaded;
+    if (mapReady) return; mapReady = true;
+    const el = freshMapDiv();
+    const map = new google.maps.Map(el, {mapId: GOOGLE_MAP_ID, center:{lat:25.05, lng:121.545}, zoom:12,
+      mapTypeControl:false, streetViewControl:false, fullscreenControl:false, clickableIcons:false});
+    const info = new google.maps.InfoWindow();
+    const bounds = new google.maps.LatLngBounds();
+    const markers = {};
+    const list = R.map(r=>{
+      const div = document.createElement("div"); div.className = "pin gpin"; div.innerHTML = pinHtml(r);
+      const m = new google.maps.marker.AdvancedMarkerElement({position:{lat:r.ll[0], lng:r.ll[1]}, content:div, title:r.name, gmpClickable:true});
+      m.addEventListener("gmp-click", ()=>{ info.setContent(popupHtml(r)); info.open({map, anchor:m}); });
+      bounds.extend(m.position); markers[r.no] = m; return m;
+    });
+    if (window.markerClusterer) new markerClusterer.MarkerClusterer({map, markers:list});
+    else list.forEach(m => m.map = map);
+    map.fitBounds(bounds, 30);
+    focusMarker = no => { const m = markers[no]; map.setZoom(18); map.panTo(m.position); info.setContent(popupHtml(R[no-1])); info.open({map, anchor:m}); };
+    setCredit("地圖資料 © Google");
+  };
+  const g = document.createElement("script");
+  g.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(GOOGLE_MAPS_KEY) +
+          "&v=weekly&language=zh-TW&region=TW&libraries=marker&loading=async&callback=initGMap";
+  g.async = true; g.onerror = () => initLeaflet();
+  document.head.appendChild(g);
+  setTimeout(() => { if (!mapReady) initLeaflet(); }, 10000);  // 網路太慢時也退回 OpenStreetMap
+}
+
+if (GOOGLE_MAPS_KEY.trim()) initGoogle(); else initLeaflet();
 
 // 清單
 const list = document.getElementById("list");
@@ -238,16 +310,16 @@ GROUPS.forEach(g=>{
   jump.insertAdjacentHTML("beforeend", `<a href="#${g.id}" style="border-color:${g.color}">${g.name}（${items.length}）</a>`);
   let html = `<section class="group" id="${g.id}"><h2 style="background:${g.color}">${g.name}（${items.length} 家）</h2><p class="sub">附近捷運站：${[...new Set(items.map(r=>r.mrt.split("，")[0]))].join("、")}</p>`;
   items.forEach(r=>{
-    const tiers = r.tiers ? `<table class="tiers"><tr>${r.tiers.map(t=>`<td>${t[0]}</td>`).join("")}</tr><tr>${r.tiers.map(t=>`<td><b style="font-size:18px">${t[1]}</b></td>`).join("")}</tr></table>` : "";
+    const tiers = r.tiers ? `<div class="tiers">${r.tiers.map(t=>`<span class="tier">${t[0]}<b>${t[1]}</b></span>`).join("")}</div>` : "";
     const telBtn = r.tel ? `<a class="btn tel" href="${telHref(r.telnum||r.tel)}">📞 打電話訂位</a>` : (r.web ? `<a class="btn tel" href="${r.web}" target="_blank" rel="noopener">🌐 線上訂位</a>` : "");
     html += `<article class="card" id="r${r.no}">
-      <h3><span class="num">${r.no}</span>${esc(r.name)}</h3>
+      <h3><span class="num">${r.no}</span>${esc(r.name.split("：")[0])}</h3>${r.name.includes("：") ? `<div class="rest">${esc(r.name.split("：")[1])}</div>` : ""}
       <div class="row"><span class="label">捷運</span>🚇 ${esc(r.mrt)}<span class="src">（Google 地圖）</span></div>
       <div class="row"><span class="label">出口</span>${r.exit ? esc(r.exit) + "<span class=\"src\">（估計）</span>" : "<span class=\"src\">請看站內指標</span>"}</div>${r.note ? `<div class="row extra">・${esc(r.note)}</div>` : ""}
       <div class="row"><span class="label">地址</span>${esc(r.addr)}</div>
       <div class="row"><span class="label">電話</span>${r.tel ? esc(r.tel) : "無電話訂位（請上官網）"}</div>
       <div class="deal">💳 <b>${r.deal}</b>${tiers}${r.extra ? `<div class="extra">・${esc(r.extra)}</div>` : ""}</div>
-      <div class="btns">${telBtn}<a class="btn gmap" href="${r.q ? gmapQ(r.q) : gmap(r.name,r.addr)}" target="_blank" rel="noopener">📍 用 Google 地圖開啟</a><a class="btn show" href="#map" data-no="${r.no}">在上方地圖看</a></div>
+      <div class="btns">${telBtn}<a class="btn gmap" href="${mapLink(r)}" target="_blank" rel="noopener">📍 用 Google 地圖開啟</a><a class="btn show" href="#map" data-no="${r.no}">在上方地圖看</a></div>
     </article>`;
   });
   html += `</section>`;
@@ -256,13 +328,17 @@ GROUPS.forEach(g=>{
 list.addEventListener("click", e=>{
   const a = e.target.closest("a[data-no]");
   if(!a) return;
-  const m = markers[a.dataset.no];
-  cluster.zoomToShowLayer(m, ()=> m.openPopup());
+  focusMarker(+a.dataset.no);
 });
 
 // 酒窖
 document.getElementById("wine").innerHTML = `<p class="o">${WINE_DEAL}</p>` + WINE.map(w=>
   `<div class="o"><b>${esc(w.name)}</b><br>${esc(w.addr)}<br>🚇 ${esc(w.mrt)}（Google 地圖）<br>${w.note ? `<span class="extra">⚠️ ${esc(w.note)}</span><br>` : ""}<a href="${telHref(w.tel)}">📞 ${w.tel}</a>　<a href="${gmap(w.name,w.addr)}" target="_blank" rel="noopener">📍 Google 地圖</a></div>`).join("");
+
+// 捲過地圖後才顯示「回地圖」按鈕
+const tomap = document.getElementById("tomap");
+const toggleTomap = () => { const m = document.getElementById("map"); tomap.classList.toggle("show", m.getBoundingClientRect().bottom < 0); };
+window.addEventListener("scroll", toggleTomap, {passive:true}); toggleTomap();
 
 // 外縣市
 document.getElementById("outside").innerHTML = OUT.map(a=>
