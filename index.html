@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星展飛行世界之極卡・雙北優惠餐廳</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<style>
+  :root { --ink:#1a1a1a; --muted:#555; --line:#ddd; --accent:#b3261e; --blue:#0b57d0; --bg:#faf8f5; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; font-family: "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:20px; line-height:1.6; color:var(--ink); background:var(--bg); }
+  header { background:#222; color:#fff; padding:18px 16px 14px; }
+  header h1 { margin:0; font-size:26px; line-height:1.35; }
+  header p { margin:6px 0 0; font-size:18px; color:#ddd; }
+  .notice { background:#fff4e5; border:3px solid #e8a33d; border-radius:12px; margin:14px 12px; padding:12px 16px; }
+  .notice h2 { margin:0 0 6px; font-size:22px; color:#8a4b00; }
+  .notice ul { margin:0; padding-left:1.2em; }
+  .notice li { margin:4px 0; }
+  .notice b { color:var(--accent); }
+  #map { height:60vh; min-height:340px; margin:0 12px; border-radius:12px; border:1px solid var(--line); }
+  .maphint { margin:6px 14px 0; font-size:17px; color:var(--muted); }
+  nav.jump { display:flex; flex-wrap:wrap; gap:8px; margin:14px 12px; }
+  nav.jump a { font-size:18px; padding:8px 12px; border-radius:999px; background:#fff; border:2px solid var(--line); color:var(--ink); text-decoration:none; }
+  section.group { margin:22px 12px; }
+  section.group > h2 { font-size:24px; margin:0 0 4px; padding:8px 12px; border-radius:8px; color:#fff; }
+  section.group > p.sub { margin:0 0 10px 4px; color:var(--muted); font-size:17px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:12px 0; }
+  .card h3 { margin:0 0 6px; font-size:23px; line-height:1.35; }
+  .card h3 .num { display:inline-block; min-width:1.8em; padding:0 6px; margin-right:6px; border-radius:999px; background:#222; color:#fff; text-align:center; font-size:19px; }
+  .row { margin:6px 0; }
+  .label { display:inline-block; min-width:3.2em; font-weight:bold; color:var(--muted); }
+  .deal { background:#fdecea; border-radius:8px; padding:8px 12px; margin:8px 0; }
+  .deal b { color:var(--accent); font-size:22px; }
+  table.tiers { border-collapse:collapse; margin-top:6px; font-size:18px; }
+  table.tiers td { border:1px solid #e3c4c0; padding:2px 10px; text-align:center; background:#fff; }
+  .extra { font-size:18px; color:#7a2e00; margin-top:4px; }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  .btn { display:inline-block; font-size:20px; padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:bold; }
+  .btn.tel { background:#1e7d32; color:#fff; }
+  .btn.gmap { background:var(--blue); color:#fff; }
+  .btn.show { background:#fff; color:var(--ink); border:2px solid var(--line); }
+  .other { margin:28px 12px; background:#fff; border-radius:12px; border:1px solid var(--line); padding:12px 16px; }
+  .other h2 { font-size:22px; margin:4px 0 8px; }
+  .other details { border-top:1px solid var(--line); padding:8px 0; }
+  .other summary { font-size:20px; font-weight:bold; cursor:pointer; }
+  .other .o { font-size:18px; margin:8px 0 8px 6px; }
+  footer { margin:20px 12px 40px; font-size:16px; color:var(--muted); }
+  .leaflet-popup-content { font-size:18px; line-height:1.5; }
+  .leaflet-popup-content b { font-size:20px; }
+  .pin { background:#b3261e; color:#fff; border:2px solid #fff; border-radius:50%; width:34px; height:34px; line-height:30px; text-align:center; font-weight:bold; font-size:16px; box-shadow:0 1px 4px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+<header>
+  <h1>星展飛行世界之極卡<br>雙北優惠餐廳（搭捷運可到）</h1>
+  <p>共 34 家・資料整理自 Mastercard 官方活動頁（2026/12 核對）</p>
+</header>
+
+<div class="notice">
+  <h2>⚠️ 去之前一定要看</h2>
+  <ul>
+    <li>優惠到 <b>2026/12/31</b> 為止。</li>
+    <li>要用<b>實體卡</b>刷卡（不能用 Apple Pay、LINE Pay 等手機支付），持卡人本人要在場，結帳前先說要用「飛行世界之極卡優惠」。</li>
+    <li>多數餐廳要<b>另加原價 10% 服務費</b>；折扣通常不含酒水。</li>
+    <li><b>12/24、12/25、12/31</b> 等節日，多數餐廳不適用。</li>
+    <li><b>去之前先打電話訂位、確認優惠還有效。</b></li>
+  </ul>
+</div>
+
+<div id="map" aria-label="餐廳地圖"></div>
+<p class="maphint">地圖可用兩指放大縮小。圓圈數字代表那一帶有幾家，點一下會展開。紅點數字對應下方清單編號。</p>
+
+<nav class="jump" id="jump"></nav>
+<main id="list"></main>
+
+<div class="other">
+  <h2>🍷 另有兩家酒窖（買酒送酒，非用餐）</h2>
+  <div id="wine"></div>
+</div>
+
+<div class="other">
+  <h2>🚄 外縣市的餐廳（點開看）</h2>
+  <div id="outside"></div>
+</div>
+
+<footer>
+  <p>資料來源：<a href="https://travel.mastervip.com.tw/index_list.php?id=3357&amp;type=2&amp;year=2026">Mastercard 星展飛行世界之極卡－頂級饗宴活動頁</a>。優惠內容、地址、電話依官方頁整理；捷運出口與步行時間為概估，請以站內指標為準。實際優惠以餐廳及銀行公告為準。</p>
+  <p>地圖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+// 標準「5折起」級距
+const STD = [["1人","85折"],["2人","5折"],["3人","67折"],["4人","75折"],["5人","8折"],["6–12人","85折"]];
+
+const GROUPS = [
+  {id:"xinyi", name:"信義區・市政府／台北101", color:"#c62828", sub:"板南線 市政府站、淡水信義線 台北101/世貿站"},
+  {id:"east", name:"東區・國父紀念館", color:"#1565c0", sub:"板南線 國父紀念館站"},
+  {id:"daan", name:"大安・信義安和／古亭", color:"#d84315", sub:"淡水信義線 信義安和站、科技大樓站（文湖線）、古亭站"},
+  {id:"central", name:"中山・台北車站一帶", color:"#2e7d32", sub:"台北車站、中山、雙連、民權西路、善導寺、松江南京站"},
+  {id:"dazhi", name:"大直・劍南路", color:"#8d6e63", sub:"文湖線 劍南路站"},
+  {id:"shilin", name:"士林・天母", color:"#ad1457", sub:"淡水信義線 士林站、芝山站"},
+  {id:"nangang", name:"南港", color:"#5e35b1", sub:"板南線／文湖線 南港展覽館站"},
+  {id:"banqiao", name:"新北・板橋", color:"#00838f", sub:"板南線 板橋站"},
+];
+
+// 雙北餐廳
+const R = [
+ // 信義
+ {g:"xinyi", name:"SEA TO SKY", addr:"台北市忠孝東路五段68號47樓", tel:"02-2758-1116", mrt:"市政府站 3號出口，步行約3分（微風信義大樓）", ll:[25.0405,121.5660], tiers:STD, deal:"最優兩人同行一人免費"},
+ {g:"xinyi", name:"Smith & Wollensky 牛排館（台北店）", addr:"台北市信義區松智路17號47樓（微風南山）", tel:"02-2345-5647", mrt:"台北101/世貿站 4號出口，步行約5分", ll:[25.0341,121.5657], tiers:STD, deal:"最優兩人同行一人免費"},
+ {g:"xinyi", name:"The Ukai Taipei（鐵板燒・割烹）", addr:"台北市信義區松智路17號46樓（微風南山）", tel:"02-7730-1166", mrt:"台北101/世貿站 4號出口，步行約5分", ll:[25.0339,121.5661], deal:"每滿 NT$15,000（不含服務費）折 NT$2,000", extra:"可累加，一卡每餐期最多折 NT$8,000；滿 3 萬送重箱下午茶 2 套、滿 6 萬送 4 套"},
+ {g:"xinyi", name:"小小樹食（微風南山店）", addr:"台北市信義區松智路17號6樓", tel:"02-2723-5706", mrt:"台北101/世貿站 4號出口，步行約5分", ll:[25.0343,121.5664], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ {g:"xinyi", name:"Wildwood 牛排館", addr:"台北市信義區松壽路9號4樓（信義新天地A9）", tel:"02-2722-8886", mrt:"市政府站 3號出口，步行約8分", ll:[25.0362,121.5668], tiers:STD, deal:"最優兩人同行一人免費"},
+ {g:"xinyi", name:"Gubami Social", addr:"台北市信義區松壽路9號6樓（信義新天地A9）", tel:"02-2758-8501", mrt:"市政府站 3號出口，步行約8分", ll:[25.0364,121.5665], deal:"2～4人 <b>75折</b>", extra:"每桌優惠最多 4 人"},
+ {g:"xinyi", name:"台北君悅酒店：凱菲屋、Ziga Zaga、彩日本料理", addr:"台北市信義區松壽路2號", tel:"02-2720-1230", mrt:"台北101/世貿站 2號出口，步行約8分", ll:[25.0354,121.5637], tiers:STD, deal:"最優兩人同行一人免費", extra:"凱菲屋早餐不適用"},
+ {g:"xinyi", name:"台北君悅酒店：漂亮廣式海鮮餐廳、茶苑", addr:"台北市信義區松壽路2號", tel:"02-2720-1230", mrt:"台北101/世貿站 2號出口，步行約8分", ll:[25.0351,121.5632], tiers:[["1人","85折"],["2–4人","75折"],["5–12人","85折"]], deal:"最多 <b>75折</b>"},
+ {g:"xinyi", name:"漢來名人坊（台北世貿店）", addr:"台北市信義區基隆路一段333號34樓（國貿大樓）", tel:"02-2723-2938", mrt:"台北101/世貿站 2號出口，步行約2分", ll:[25.0332,121.5605], tiers:STD, deal:"最優兩人同行一人免費"},
+ {g:"xinyi", name:"寒舍艾美酒店：寒舍食譜、北緯二十五", addr:"台北市信義區松仁路38號", tel:"02-6622-8018", mrt:"市政府站 3號出口，步行約10分", ll:[25.0393,121.5683], deal:"1～10人 <b>85折</b>", extra:"寒舍食譜限午餐、晚餐；北緯二十五全日"},
+ // 東區
+ {g:"east", name:"漢來名人坊（台北大巨蛋店）", addr:"台北市信義區忠孝東路四段505號8樓（遠東 Garden City）", tel:"02-8773-2111", mrt:"國父紀念館站 5號出口，地下可通，約3分", ll:[25.0437,121.5604], tiers:STD, deal:"最優兩人同行一人免費"},
+ {g:"east", name:"國聯大飯店：北馥樓上海料理、板石咖啡廳", addr:"台北市大安區光復南路200號", tel:"02-2773-1515（北馥樓分機185／板石分機146）", telnum:"02-2773-1515", mrt:"國父紀念館站 2號出口，步行約5分", ll:[25.0398,121.5573], deal:"1～10人 <b>75折</b>"},
+ // 大安
+ {g:"daan", name:"台北遠東香格里拉：ibuki 日本料理、遠東Café", addr:"台北市大安區敦化南路二段201號", tel:"02-7711-2080", mrt:"科技大樓站，步行約10分（或六張犁站）", ll:[25.0263,121.5489], tiers:STD, deal:"最優兩人同行一人免費", extra:"遠東Café 早餐不適用"},
+ {g:"daan", name:"燈燈庵（台北）", addr:"台北市大安區敦化南路二段81巷20號", tel:"02-2705-0101", mrt:"信義安和站 3號出口，步行約6分", ll:[25.0318,121.5478], tiers:STD, deal:"最優兩人同行一人免費", extra:"每位送一杯當日精選酒；不含酒水、服務費"},
+ {g:"daan", name:"阪前鐵板燒（台北安和店）", addr:"台北市大安區安和路一段116號", tel:"02-2784-0068", mrt:"信義安和站 4號出口，步行約5分", ll:[25.0338,121.5523], deal:"<b>平日</b> 2人以上同行，<b>1人免費</b>", extra:"週六、週日不適用；不含酒水"},
+ {g:"daan", name:"小小樹食（大安店）", addr:"台北市大安區大安路一段116巷17號", tel:"02-2778-2277", mrt:"大安站 1號出口，步行約8分", ll:[25.0372,121.5465], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ {g:"daan", name:"小小樹食（敦南店）", addr:"台北市大安區敦化南路二段39-1號", tel:"02-2700-0313", mrt:"信義安和站 3號出口，步行約7分", ll:[25.0329,121.5491], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ {g:"daan", name:"小小樹食（0km山物所店）", addr:"台北市大安區金山南路二段203巷34號", tel:"02-2391-0536", mrt:"古亭站 5號出口，步行約7分", ll:[25.0283,121.5252], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ // 中山・台北車站
+ {g:"central", name:"台北晶華酒店：栢麗廳、azie、上庭酒廊、Robin's 牛排屋／鐵板燒、晶華軒、三燔本家", addr:"台北市中山區中山北路二段39巷3號", tel:"02-2521-5000", mrt:"中山站 3號出口，步行約5分", ll:[25.0539,121.5240], deal:"1～12人 <b>88折</b>"},
+ {g:"central", name:"BeApe", addr:"台北市中山北路二段72巷1號2樓", tel:"", mrt:"雙連站 2號出口，步行約6分", ll:[25.0583,121.5232], deal:"2～4人 <b>75折</b>", extra:"不接電話訂位，請上官網訂位：beape.com.tw", web:"https://www.beape.com.tw/beape/zh/menu.html"},
+ {g:"central", name:"Gras", addr:"台北市中山區民權西路56巷2號", tel:"", mrt:"民權西路站 9號出口，步行約6分", ll:[25.0623,121.5222], deal:"2～4人 <b>75折</b>", extra:"不接電話訂位，請上官網訂位：gras.tw", web:"https://gras.tw/zh/index.html"},
+ {g:"central", name:"君品酒店：Ciao、茶苑", addr:"台北市大同區承德路一段3號6樓", tel:"0975-684-833", mrt:"台北車站 Y3 出口（京站），步行約5分", ll:[25.0493,121.5172], tiers:STD, deal:"最優兩人同行一人免費"},
+ {g:"central", name:"君品酒店：頤宮中餐廳", addr:"台北市大同區承德路一段3號17樓", tel:"02-2181-9985", mrt:"台北車站 Y3 出口（京站），步行約5分", ll:[25.0490,121.5168], deal:"1～12人 <b>85折</b>", extra:"另一支電話 02-2181-9986"},
+ {g:"central", name:"台北喜來登大飯店：十二廚、安東廳、辰園、桃山、比薩屋、SUKHOTHAI、大廳酒吧", addr:"台北市中正區忠孝東路一段12號", tel:"02-2321-1818", mrt:"善導寺站 2號出口，步行約2分", ll:[25.0447,121.5262], deal:"1～10人 <b>85折</b>", extra:"各餐廳限午餐、晚餐；大廳酒吧全日"},
+ {g:"central", name:"寒居酒店 Be Good", addr:"台北市中山區松江路116號", tel:"02-6600-8000", mrt:"松江南京站 8號出口，步行約3分", ll:[25.0507,121.5331], deal:"1～10人 <b>85折</b>", extra:"限午餐、晚餐"},
+ {g:"central", name:"慕舍酒店：Molino de Urdaniz 渥達尼斯磨坊", addr:"台北市中山區建國北路一段61號1樓", tel:"02-2500-6832", mrt:"松江南京站 6號出口，步行約10分", ll:[25.0488,121.5367], tiers:STD, deal:"最優兩人同行一人免費", extra:"只限午間或晚間套餐；每位送一杯當日精選酒"},
+ // 大直
+ {g:"dazhi", name:"台北萬豪酒店：Garden Kitchen、Mark's Teppanyaki、INGE'S、宴客樓、Lobby Lounge、KOUMA 小馬", addr:"台北市中山區樂群二路199號", tel:"02-8502-9999", mrt:"劍南路站 2號出口，步行約8分", ll:[25.0846,121.5598], tiers:STD, deal:"最優兩人同行一人免費"},
+ {g:"dazhi", name:"台北美福大飯店：彩匯自助、晴山日本料理、米香台菜、GMT 義大利、潮粵坊", addr:"台北市中山區樂群二路55號", tel:"02-7722-3399", mrt:"劍南路站 3號出口，步行約10分", ll:[25.0801,121.5571], tiers:STD, deal:"最優兩人同行一人免費", extra:"彩匯自助餐不適用早餐、下午茶"},
+ {g:"dazhi", name:"牛琅溫體牛火鍋（春大直店）", addr:"台北市中山區樂群三路303號3樓", tel:"02-8502-7711", mrt:"劍南路站 1號出口，步行約6分", ll:[25.0838,121.5547], tiers:STD, deal:"最優兩人同行一人免費", extra:"不含酒水、服務費"},
+ {g:"dazhi", name:"小小樹食（忠泰店）", addr:"台北市中山區樂群三路200號4樓（NOKE 忠泰樂生活）", tel:"02-8502-0989", mrt:"劍南路站 2號出口，步行約5分", ll:[25.0830,121.5566], deal:"1～12人 <b>65折</b>", extra:"不含酒精飲品；4人以上送主廚甜點一份"},
+ // 士林
+ {g:"shilin", name:"台北士林萬麗酒店：士林廚房、萬麗軒、R bar 逸庭、Tea Lab 茶坊", addr:"台北市士林區中山北路五段470巷8號", tel:"02-8861-2389", mrt:"士林站 1號出口，步行約12分", ll:[25.0985,121.5262], tiers:[["1人","75折"],["2人","5折"],["3人","67折"],["4–12人","75折"]], deal:"士林廚房、萬麗軒：最優兩人同行一人免費", extra:"R bar 逸庭、Tea Lab 茶坊：1～12人 75折"},
+ {g:"shilin", name:"漢來海港（天母店）", addr:"台北市士林區中山北路六段77號7樓（大葉高島屋）", tel:"07-412-8068", mrt:"芝山站 1號出口，步行約20分（建議轉公車或計程車）", ll:[25.1183,121.5264], deal:"1～8人 <b>8折</b>", extra:"官方頁只列這支訂位電話；12 歲以上算一人"},
+ // 南港
+ {g:"nangang", name:"台北漢來東方樓", addr:"台北市南港區經貿一路168號3樓", tel:"02-2788-1618", mrt:"南港展覽館站 1號出口，步行約8分", ll:[25.0573,121.6160], tiers:STD, deal:"最優兩人同行一人免費"},
+ // 板橋
+ {g:"banqiao", name:"台北新板希爾頓酒店：悅市集全日餐廳、青雅中餐廳", addr:"新北市板橋區民權路88號（官方頁地址）", tel:"02-2958-3000", mrt:"板橋站（新板特區出口），步行約5分", ll:[25.0130,121.4640], tiers:STD, deal:"最優兩人同行一人免費", extra:"早餐不適用"},
+];
+
+const WINE = [
+ {name:"D'N 敦南酒窖", addr:"台北市大安區敦化南路二段140號", tel:"02-2708-2989", mrt:"信義安和站，步行約8分"},
+ {name:"鈞太酒藏（DOMAINE WINE CELLARS／Salon 安和館）", addr:"台北市大安區仁愛路四段383號B1", tel:"02-2776-0066", mrt:"國父紀念館站，步行約8分"},
+];
+const WINE_DEAL = "買任一瓶葡萄酒滿 $1,500 送一瓶市價 $1,500 紅／白酒；買三瓶滿 $2,000 送一瓶市價 $2,000 紅／白酒。";
+
+const OUT = [
+ {area:"新竹・宜蘭", items:[
+  ["牛琅溫體牛火鍋（竹北店）","新竹縣竹北市勝利九街88號","03-668-3231","5折起（兩人一人免費）"],
+  ["樂軒和牛專門店（新竹店）","新竹縣竹北市成功八路262號","03-550-0777","5折起（兩人一人免費）"],
+  ["新竹豐邑喜來登：盛宴自助、迎月庭、采悅軒","新竹縣竹北市光明六路東一段265號","03-620-6092（盛宴）／03-620-6068（迎月庭）／03-620-6042（采悅軒）","5折起（兩人一人免費）"],
+  ["燈燈庵（新竹）","新竹市東區南大路141號","03-561-5777","5折起，每位送一杯酒"],
+  ["新竹國賓大飯店：玖樓中餐廳","新竹市中華路二段188號9樓","03-515-1111 分機3448","平日 1～10人 85折"],
+  ["三燔礁溪","宜蘭縣礁溪鄉溫泉路67號","03-910-0008","平日點龍蝦海陸鍋物套餐，兩人同行5折起"],
+ ]},
+ {area:"台中", items:[
+  ["Smith & Wollensky（台中店）","台中市西屯區朝富路213號34樓","04-2252-5647","5折起（兩人一人免費）"],
+  ["漢來名人坊（台中新光中港店）","台中市西屯區台灣大道三段301號4樓","04-2255-8511","5折起（兩人一人免費）"],
+  ["漢來名人坊（台中漢神洲際店）","台中市北屯區崇德路三段865號5樓","04-2422-2829","5折起（兩人一人免費）"],
+  ["樂軒十二牛庵","台中市南屯區惠文路328號","04-2382-8982","5折起（兩人一人免費）"],
+  ["中山招待所","台中市西區五權西六街27號","04-2377-0808","5折起（兩人一人免費）"],
+  ["台中日月千禧酒店：饗樂全日餐廳、極炙牛排館","台中市西屯區市政路77號","04-3705-6088（饗樂）／04-3705-6099（極炙）","5折起（兩人一人免費）"],
+  ["台中金典酒店：栢麗廳、金典鐵板燒、Laura's Steak House、金園中餐廳","台中市西區健行路1049號","04-2328-8000","5折起（兩人一人免費）"],
+  ["阪前鐵板燒（台中文心五權西店）","台中市南屯區五權西路二段273號1樓","04-2472-1799","平日 2人以上 1人免費"],
+  ["台中林酒店：森林百匯","台中市西屯區朝富路99號","04-2255-1111","1～10人 75折"],
+  ["漢來海港（台中店）","台中市西區台灣大道二段459號16樓","07-412-8068","1～8人 8折"],
+ ]},
+ {area:"台南・高雄", items:[
+  ["台南遠東香格里拉：上海醉月樓、遠東Café","台南市東區大學路西段89號","06-702-8888","5折起（兩人一人免費）"],
+  ["漢來名人坊（台南店）","台南市中西區西門路一段658號1樓","06-303-0111","5折起（兩人一人免費）"],
+  ["漢來海港（台南店）","台南市東區中華東路一段366號4樓","07-412-8068","1～8人 8折"],
+  ["漢來名人坊（高雄店）","高雄市前金區成功一路266號12樓","07-213-5732","5折起（兩人一人免費）"],
+  ["THOMAS CHIEN Restaurant（Thomas.簡 法式餐廳）","高雄市前鎮區成功二路11號","07-536-9436","5折起（兩人一人免費）"],
+  ["高雄萬豪酒店（京翠、豪享、京享、皇豪、美享地、皇饕、京樂、京心）","高雄市鼓山區龍德新路222號","07-559-9111","5折起（兩人一人免費）"],
+  ["義大皇家酒店：星亞自助、皇樓、CASA、柳町","高雄市大樹區學城路一段153號","07-656-8166（分機依餐廳）","5折起（兩人一人免費）"],
+  ["然一酒店：Ukai-tei Kaohsiung 鐵板燒","高雄市前鎮區中山二路199號3樓","07-973-0122","2～8人 75折"],
+  ["漢來海港（巨蛋店、漢來店）","高雄市左營區博愛二路777號5樓／前金區成功一路266號43樓","07-412-8068","1～8人 8折"],
+  ["高雄漢來大飯店：焰牛排館、焰鐵板燒","高雄市前金區成功一路266號45樓","07-213-5763（牛排館）／07-213-5767（鐵板燒）","1～8人 8折"],
+ ]},
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const gmap = (name, addr) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name.split("：")[0] + " " + addr.replace(/（.*?）/g,""));
+const telHref = t => "tel:" + t.replace(/[^0-9]/g,"");
+
+// 編號
+R.forEach((r,i)=> r.no = i+1);
+
+// 地圖
+const map = L.map("map", {tap:true}).setView([25.05,121.545], 12);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+const cluster = L.markerClusterGroup({maxClusterRadius:45, spiderfyOnMaxZoom:true, showCoverageOnHover:false});
+const markers = {};
+R.forEach(r=>{
+  const icon = L.divIcon({className:"", html:`<div class="pin">${r.no}</div>`, iconSize:[34,34], iconAnchor:[17,17]});
+  const m = L.marker(r.ll, {icon});
+  const telLine = r.tel ? `<a href="${telHref(r.telnum||r.tel)}">📞 ${esc(r.tel)}</a><br>` : "";
+  m.bindPopup(`<b>${r.no}. ${esc(r.name)}</b><br>🚇 ${esc(r.mrt)}<br>💳 ${r.deal}<br>${telLine}<a href="${gmap(r.name,r.addr)}" target="_blank" rel="noopener">用 Google 地圖開啟</a><br><a href="#r${r.no}">看詳細 ↓</a>`);
+  cluster.addLayer(m);
+  markers[r.no] = m;
+});
+map.addLayer(cluster);
+map.fitBounds(cluster.getBounds(), {padding:[20,20]});
+
+// 清單
+const list = document.getElementById("list");
+const jump = document.getElementById("jump");
+GROUPS.forEach(g=>{
+  const items = R.filter(r=>r.g===g.id);
+  if(!items.length) return;
+  jump.insertAdjacentHTML("beforeend", `<a href="#${g.id}" style="border-color:${g.color}">${g.name}（${items.length}）</a>`);
+  let html = `<section class="group" id="${g.id}"><h2 style="background:${g.color}">${g.name}（${items.length} 家）</h2><p class="sub">${g.sub}</p>`;
+  items.forEach(r=>{
+    const tiers = r.tiers ? `<table class="tiers"><tr>${r.tiers.map(t=>`<td>${t[0]}</td>`).join("")}</tr><tr>${r.tiers.map(t=>`<td><b style="font-size:18px">${t[1]}</b></td>`).join("")}</tr></table>` : "";
+    const telBtn = r.tel ? `<a class="btn tel" href="${telHref(r.telnum||r.tel)}">📞 打電話訂位</a>` : (r.web ? `<a class="btn tel" href="${r.web}" target="_blank" rel="noopener">🌐 線上訂位</a>` : "");
+    html += `<article class="card" id="r${r.no}">
+      <h3><span class="num">${r.no}</span>${esc(r.name)}</h3>
+      <div class="row"><span class="label">捷運</span>🚇 ${esc(r.mrt)}</div>
+      <div class="row"><span class="label">地址</span>${esc(r.addr)}</div>
+      <div class="row"><span class="label">電話</span>${r.tel ? esc(r.tel) : "無電話訂位（請上官網）"}</div>
+      <div class="deal">💳 <b>${r.deal}</b>${tiers}${r.extra ? `<div class="extra">・${esc(r.extra)}</div>` : ""}</div>
+      <div class="btns">${telBtn}<a class="btn gmap" href="${gmap(r.name,r.addr)}" target="_blank" rel="noopener">📍 用 Google 地圖開啟</a><a class="btn show" href="#map" data-no="${r.no}">在上方地圖看</a></div>
+    </article>`;
+  });
+  html += `</section>`;
+  list.insertAdjacentHTML("beforeend", html);
+});
+list.addEventListener("click", e=>{
+  const a = e.target.closest("a[data-no]");
+  if(!a) return;
+  const m = markers[a.dataset.no];
+  cluster.zoomToShowLayer(m, ()=> m.openPopup());
+});
+
+// 酒窖
+document.getElementById("wine").innerHTML = `<p class="o">${WINE_DEAL}</p>` + WINE.map(w=>
+  `<div class="o"><b>${esc(w.name)}</b><br>${esc(w.addr)}<br>🚇 ${esc(w.mrt)}<br><a href="${telHref(w.tel)}">📞 ${w.tel}</a>　<a href="${gmap(w.name,w.addr)}" target="_blank" rel="noopener">📍 Google 地圖</a></div>`).join("");
+
+// 外縣市
+document.getElementById("outside").innerHTML = OUT.map(a=>
+  `<details><summary>${a.area}（${a.items.length}）</summary>` + a.items.map(i=>
+    `<div class="o"><b>${esc(i[0])}</b><br>💳 ${esc(i[3])}<br>${esc(i[1])}<br>📞 <a href="${telHref(i[2].split("（")[0].split("／")[0])}">${esc(i[2])}</a>　<a href="${gmap(i[0],i[1].split("／")[0])}" target="_blank" rel="noopener">📍 Google 地圖</a></div>`).join("") + `</details>`).join("");
+</script>
+</body>
+</html>
